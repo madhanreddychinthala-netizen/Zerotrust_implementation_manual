@@ -1,0 +1,180 @@
+# Synthetic Example Utility - DRAFT rule set (FICTIONAL).
+#
+# This draft contains deliberate mistakes of the kind found in real rule
+# bases, so the worked example can show what the validator catches.
+# Compare with rules-remediated.toml.
+
+[policy]
+default_action = "deny"
+
+[[rule]]
+id = "R-010"
+source = "ops-ws-01"
+destination = "ems-app-01"
+service = "https"
+action = "allow"
+owner = "Control center operations"
+justification = "F-001"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-020"
+source = "scada-fe-01"
+destination = "SUB-ESP"          # mistake: whole zone instead of the two RTUs
+service = "dnp3"
+action = "allow"
+owner = "SCADA engineering"
+justification = "F-002, F-003"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-030"
+source = "sub1-rtu-01"
+destination = "sub1-relay-01"
+service = "iec61850-mms"
+action = "allow"
+owner = "Protection engineering"
+justification = "F-004"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-040"
+source = "ems-app-01"
+destination = "scada-fe-01"
+service = "https"
+action = "allow"
+owner = "SCADA engineering"
+justification = "F-005"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-050"
+source = "hist-cc-01"
+destination = "hist-dmz-01"
+service = "historian"
+action = "allow"
+owner = "Operations data"
+justification = "F-006"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-060"
+source = "corp-ws-01"
+destination = "hist-dmz-01"
+service = "https"
+action = "allow"
+owner = "Operations data"
+justification = "F-007"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-070"
+source = "ras-jump-01"
+destination = "ems-app-01"
+service = "ssh"
+action = "allow"
+owner = "Control center IT"
+justification = "F-008"
+review_date = 2027-06-30
+
+# mistake: the rule for F-009 (jump host -> operator console RDP) is missing,
+# so a direct corporate rule was added instead (R-120 below).
+
+[[rule]]
+id = "R-080"
+source = "corp-ws-02"
+destination = "ras-jump-01"
+service = "https"
+action = "allow"
+owner = "Control center IT"
+justification = "F-010"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-090"
+source = "CC-ESP"
+destination = "insm-col-01"
+service = "syslog"
+action = "allow"
+owner = "Security operations"
+justification = "F-011"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-095"
+source = "SUB-ESP"
+destination = "insm-col-01"
+service = "syslog"
+action = "allow"
+owner = "Security operations"
+justification = "F-012"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-100"
+source = "CC-ESP"
+destination = "ems-dc-01"
+service = "ldaps"
+action = "allow"
+owner = "Control center IT"
+justification = "F-013"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-105"
+source = "CC-ESP"
+destination = "ems-dc-01"
+service = "ntp"
+action = "allow"
+owner = "Control center IT"
+justification = "F-014"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-110"
+source = "CC-ESP"
+destination = "bkp-01"
+service = "backup"
+action = "allow"
+owner = "Control center IT"
+justification = "F-015"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-120"                     # mistake: direct RDP from corporate IT, no owner,
+source = "CORP"                  # no review date, and a lapsed expiry
+destination = "ops-ws-01"
+service = "rdp"
+action = "allow"
+justification = "Vendor troubleshooting"
+expires = 2026-10-31
+
+[[rule]]
+id = "R-130"                     # mistake: legacy pull replication into the ESP
+source = "hist-dmz-01"
+destination = "hist-cc-01"
+service = "historian"
+action = "allow"
+owner = "Operations data"
+justification = "Legacy pull replication"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-140"                     # mistake: duplicate of R-060
+source = "corp-ws-01"
+destination = "hist-dmz-01"
+service = "https"
+action = "allow"
+owner = "Operations data"
+justification = "F-007"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-150"                     # mistake: "any" rule to the collector
+source = "any"
+destination = "insm-col-01"
+service = "any"
+action = "allow"
+owner = "Security operations"
+justification = "Monitoring"
+review_date = 2027-06-30
