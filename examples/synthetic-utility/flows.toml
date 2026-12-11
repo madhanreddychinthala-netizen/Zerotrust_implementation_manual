@@ -1,0 +1,191 @@
+# Synthetic Example Utility - documented communication matrix (FICTIONAL).
+#
+# Every flow the business needs is listed as "required", with an owner and
+# a reason. Flows that must never occur are listed as "prohibited". Anything
+# not listed is undocumented: the validator reports rules that permit it, and
+# the monitor reports traffic that uses it.
+
+# ------------------------------------------------------- required flows
+[[flow]]
+id = "F-001"
+source = "ops-ws-01"
+destination = "ems-app-01"
+service = "https"
+disposition = "required"
+owner = "Control center operations"
+justification = "Operator console uses the EMS application."
+
+[[flow]]
+id = "F-002"
+source = "scada-fe-01"
+destination = "sub1-rtu-01"
+service = "dnp3"
+disposition = "required"
+owner = "SCADA engineering"
+justification = "Polling and control of substation 1."
+
+[[flow]]
+id = "F-003"
+source = "scada-fe-01"
+destination = "sub2-rtu-01"
+service = "dnp3"
+disposition = "required"
+owner = "SCADA engineering"
+justification = "Polling and control of substation 2."
+
+[[flow]]
+id = "F-004"
+source = "sub1-rtu-01"
+destination = "sub1-relay-01"
+service = "iec61850-mms"
+disposition = "required"
+owner = "Protection engineering"
+justification = "Gateway reads relay data inside substation 1."
+
+[[flow]]
+id = "F-005"
+source = "ems-app-01"
+destination = "scada-fe-01"
+service = "https"
+disposition = "required"
+owner = "SCADA engineering"
+justification = "EMS exchanges telemetry and commands with the front-end processor."
+
+[[flow]]
+id = "F-006"
+source = "hist-cc-01"
+destination = "hist-dmz-01"
+service = "historian"
+disposition = "required"
+owner = "Operations data"
+justification = "One-way push replication from the ESP historian to the DMZ replica."
+
+[[flow]]
+id = "F-007"
+source = "corp-ws-01"
+destination = "hist-dmz-01"
+service = "https"
+disposition = "required"
+owner = "Operations data"
+justification = "Business users read operational data from the DMZ replica only."
+
+[[flow]]
+id = "F-008"
+source = "ras-jump-01"
+destination = "ems-app-01"
+service = "ssh"
+disposition = "required"
+owner = "Control center IT"
+justification = "Administration through the intermediate system with MFA."
+
+[[flow]]
+id = "F-009"
+source = "ras-jump-01"
+destination = "ops-ws-01"
+service = "rdp"
+disposition = "required"
+owner = "Control center IT"
+justification = "Console support through the intermediate system with MFA."
+
+[[flow]]
+id = "F-010"
+source = "corp-ws-02"
+destination = "ras-jump-01"
+service = "https"
+disposition = "required"
+owner = "Control center IT"
+justification = "Administrators reach the jump host gateway, never the ESP directly."
+
+[[flow]]
+id = "F-011"
+source = "CC-ESP"
+destination = "insm-col-01"
+service = "syslog"
+disposition = "required"
+owner = "Security operations"
+justification = "Control center logs to the monitoring collector."
+
+[[flow]]
+id = "F-012"
+source = "SUB-ESP"
+destination = "insm-col-01"
+service = "syslog"
+disposition = "required"
+owner = "Security operations"
+justification = "Substation logs to the monitoring collector."
+
+[[flow]]
+id = "F-013"
+source = "CC-ESP"
+destination = "ems-dc-01"
+service = "ldaps"
+disposition = "required"
+owner = "Control center IT"
+justification = "ESP-local authentication."
+
+[[flow]]
+id = "F-014"
+source = "CC-ESP"
+destination = "ems-dc-01"
+service = "ntp"
+disposition = "required"
+owner = "Control center IT"
+justification = "ESP-local time source."
+
+[[flow]]
+id = "F-015"
+source = "CC-ESP"
+destination = "bkp-01"
+service = "backup"
+disposition = "required"
+owner = "Control center IT"
+justification = "Nightly backup of control center systems."
+
+# ----------------------------------------------------- prohibited flows
+[[flow]]
+id = "P-001"
+source = "CORP"
+destination = "CC-ESP"
+service = "any"
+disposition = "prohibited"
+justification = "Corporate IT never initiates connections into the control center ESP."
+
+[[flow]]
+id = "P-002"
+source = "CORP"
+destination = "SUB-ESP"
+service = "any"
+disposition = "prohibited"
+justification = "Corporate IT never initiates connections into substation ESPs."
+
+[[flow]]
+id = "P-003"
+source = "IT-DMZ"
+destination = "CC-ESP"
+service = "any"
+disposition = "prohibited"
+justification = "The DMZ replica receives data; it never connects into the ESP."
+
+[[flow]]
+id = "P-004"
+source = "CC-ESP"
+destination = "CORP"
+service = "any"
+disposition = "prohibited"
+justification = "Control center systems do not connect to corporate IT."
+
+[[flow]]
+id = "P-005"
+source = "SUB-ESP"
+destination = "CORP"
+service = "any"
+disposition = "prohibited"
+justification = "Substation systems do not connect to corporate IT."
+
+[[flow]]
+id = "P-006"
+source = "PACS"
+destination = "CC-ESP"
+service = "any"
+disposition = "prohibited"
+justification = "Physical access controllers do not connect into the ESP."
