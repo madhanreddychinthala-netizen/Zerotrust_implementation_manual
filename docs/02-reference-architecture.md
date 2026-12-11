@@ -1,57 +1,55 @@
-# Chapter 2 - Critical-Infrastructure Reference Architecture and Deployment Assumptions
+# Chapter 2 - Utility Reference Architecture
 
-[Back to contents](../README.md#contents) | Previous: [Chapter 1](01-purpose-scope-governance.md) | Next: [Chapter 3 - Microsegmentation Implementation Protocol](03-microsegmentation-protocol.md)
+[Back to contents](../README.md#contents) | Previous: [Chapter 1](01-purpose-scope-governance.md) | Next: [Chapter 3 - Segmentation Implementation Protocol](03-microsegmentation-protocol.md)
 
 ## 2.1 Reference Environment
 
-The reference environment assumes a critical-infrastructure organization has a mixture of modern and legacy technology, limited or specialized staffing, third-party support, shared services, internet-facing applications, remote users, and business or operational requirements spanning multiple service groups and sites. The framework therefore establishes a logical security plane that can be implemented through existing network devices, virtual firewalls, host agents, identity systems, and cloud controls without requiring immediate wholesale replacement.
+The reference environment is an electric utility with one or more control centers, a set of substations, a corporate IT network, and third-party support. It typically has a mixture of modern and legacy equipment, field devices that cannot run security agents, long equipment lifecycles, and limited maintenance windows. The playbook therefore relies on network enforcement points (firewalls, routers with access lists, managed switches) and passive network monitoring, and does not assume agents can be installed on control-system devices.
 
-## 2.2 Standard Trust Zones
+Terms such as Electronic Security Perimeter (ESP), Electronic Access Point (EAP), External Routable Connectivity (ERC), Interactive Remote Access, intermediate system, EACMS, PACS, and Protected Cyber Asset (PCA) are used in the sense of the NERC *Glossary of Terms Used in NERC Reliability Standards*. Each entity applies its own CIP-002 categorization; this chapter describes a design pattern, not a categorization.
 
-| Zone | Name | Typical contents | Default rule |
-|---|---|---|---|
-| Z00 | Untrusted/Internet | External users and systems | No inbound access except published services through approved edge controls |
-| Z10 | Public Services DMZ | Web, API, email relay, public portals | No direct access to user or sensitive database zones; only application-specific flows |
-| Z20 | Enterprise User | Managed employee workstations | No peer-to-peer administrative protocols; limited access by role |
-| Z21 | Contractor/Partner | Third-party managed devices or federated users | Time-bound, application-specific access through ZTNA/PAM |
-| Z30 | Application Services | Internal applications and middleware | Service-to-service allowlists; no broad subnet trust |
-| Z31 | Data Services | Databases, file repositories, records | Only approved application identities and administrative jump paths |
-| Z40 | Identity and Core Services | Directory, DNS, PKI, time, authentication | Highly restricted; dedicated admin tier; enhanced monitoring |
-| Z50 | Security and Management | Firewall management, SIEM, EDR, vulnerability tools | Administrative access through hardened jump hosts and PAM |
-| Z60 | Public Safety | CAD/RMS interfaces, emergency-support systems | Dedicated boundaries, strict vendor access, availability-first change control |
-| Z70 | Utilities/OT | Water, wastewater, traffic, building automation | Conduits through inspected gateways; no direct internet or user-zone access |
-| Z80 | Backup and Recovery | Backup repositories, immutable storage, recovery services | Separate credentials, management paths, and replication controls |
-| Z90 | Quarantine/Deception | Isolated noncompliant or suspicious assets | No production access; investigation and remediation only |
+## 2.2 Standard Zones
+
+| Zone | Typical contents | Default rule |
+|---|---|---|
+| Corporate IT | Business workstations, email, corporate directory | No connections into any ESP. Administrators reach only the intermediate system. |
+| IT/OT DMZ | Historian replica, patch and antivirus staging, file transfer | Receives data pushed out of the ESP. Never initiates connections into the ESP. |
+| Intermediate system (EACMS) | Jump hosts with multi-factor authentication and session recording | The only path for interactive remote access into an ESP. |
+| Monitoring | INSM sensors, collectors, protected log store | Receives logs and network data feeds. Management access through the intermediate system only. |
+| Control center ESP | EMS, SCADA front-end processors, historian, operator consoles, ESP directory and time | Only documented service-to-service flows. No internet access. |
+| Substation ESP | RTUs and gateways, protective relays, local HMI | Only documented polling and engineering flows from the control center and local devices. |
+| Backup and recovery | Backup servers and immutable copies | Separate credentials and management path. Receives backups. Restores only under change control. |
+| PACS | Badge controllers and their servers | No connections into ESPs. Logs to monitoring. |
+| Quarantine | Isolated devices pending investigation | No access to production zones. |
 
 ## 2.3 Logical Components
 
 | Component | Function |
 |---|---|
-| Policy engine | Evaluates identity, device posture, resource sensitivity, threat context, time, location, and behavior to reach an access decision. |
-| Policy administrator | Translates decisions into session establishment, certificates/tokens, or enforcement instructions. |
-| Policy enforcement point | Firewall, gateway, proxy, host agent, service mesh, NAC, cloud control, or application component that permits, limits, or terminates a session. |
-| Identity source | Directory, identity provider, MFA, PKI, privileged access system, and authoritative HR/vendor data. |
-| Device posture source | EDR, mobile device management, patch status, vulnerability state, encryption status, and configuration compliance. |
-| Telemetry and analytics | SIEM, NDR, EDR, application logs, cloud logs, threat intelligence, UEBA, graph analysis, and case management. |
-| Automation and orchestration | SOAR and approved scripts that enrich events, open cases, isolate assets, disable sessions, modify enforcement, and collect evidence. |
-| Evidence repository | Immutable or access-controlled store for baselines, configurations, tests, approvals, cases, metrics, and validation results. |
+| Zone and asset inventory | The authoritative list of zones, address ranges, assets, owners, and services ([Appendix A](appendices.md#appendix-a---inventory-fields)). |
+| Documented flow list | Every required communication with an owner and reason, plus explicitly prohibited communications. This is the baseline for both enforcement and monitoring. |
+| Policy-as-code rule set | The intended rules in a vendor-neutral text format ([Chapter 8](08-policy-as-code-and-validation.md)). |
+| Validation harness | The **ztval** tool, which checks the rule set against the flow list before deployment and checks observed traffic against the flow list during operation. |
+| Enforcement points | Firewalls at Electronic Access Points, routers and switches with access lists, and host firewalls where supported. |
+| Network data feeds | SPAN or TAP sensors and flow exports from inside each ESP, chosen on a documented risk-based rationale ([Chapter 4](04-internal-network-security-monitoring.md)). |
+| Evidence repository | Access-controlled storage for inventories, flow lists, rule versions, validation reports, anomaly records, and evaluation outcomes. |
 
 ## 2.4 Minimum Technical Prerequisites
 
-- Authoritative asset inventory or a documented plan to create one through passive discovery and approved active scanning.
-- Central identity source with MFA capability; privileged accounts separated from normal user accounts.
-- Enforcement capability at key boundaries, including edge, data center, management, backup, and OT/public safety conduits.
-- Centralized time synchronization and log collection from identity, firewall, endpoint, server, cloud, and critical applications.
-- Change-management, rollback, backup, and failover procedures appropriate to the service criticality.
-- Named service owners who can validate legitimate communication and approve denial of unnecessary traffic.
-- An incident escalation path with authority to isolate systems when predefined evidence thresholds are met.
+- An asset inventory for each zone in scope, or a plan to build one using passive discovery and owner interviews.
+- At least one enforcement point at each ESP boundary, with change management and rollback.
+- An intermediate system for interactive remote access, with multi-factor authentication.
+- A location inside each ESP where a network data feed can be collected without affecting operations.
+- Time synchronization across enforcement points, sensors, and collectors.
+- Named owners for operational systems who can approve or reject each flow.
+- An escalation path to the entity's incident response plan.
 
 ## 2.5 Deployment Archetypes
 
-| Archetype | Indicative environment | Implementation approach | Initial duration |
-|---|---|---|---|
-| A - Resource-constrained critical-infrastructure organization | Fewer than approximately 1,000 managed assets; limited security staff | Cloud-managed identity and EDR, virtual/managed firewall segmentation, managed SIEM/SOC, prioritized critical services | 8-16 weeks for baseline and first protected service |
-| B - Mid-size critical-infrastructure organization | Approximately 1,000-10,000 assets; multiple departments/sites | Central policy management, multiple enforcement zones, NAC/ZTNA, integrated SIEM/SOAR, dedicated pilot team | 16-32 weeks for multi-service pilot |
-| C - Large or complex critical-infrastructure organization | More than approximately 10,000 assets or significant public safety/OT systems | Federated policy, multiple data centers/clouds, dedicated OT conduits, high availability, continuous validation, independent assessment | 9-18 months in controlled waves |
+| Archetype | Typical environment | Approach |
+|---|---|---|
+| A - Small utility | One control room or a shared/hosted SCADA system, a few substations, IT and OT supported by a small team | The [small-utility edition](07-small-utility-edition.md): a small number of zones, one sensor per ESP, flow list maintained in the text files in this repository. |
+| B - Mid-size utility | A primary and backup control center, tens of substations, separate IT and OT teams | Full zone model, sensors at each control center ESP and aggregation points for substations, rule sets validated in the change process. |
+| C - Large or multi-entity utility | Multiple control centers, many substations, generation, shared services | Zone model per site, central policy repository, validation in an automated pipeline, independent periodic validation. |
 
-The asset ranges are planning aids, not eligibility thresholds. An organization SHALL select scope based on service criticality, risk, dependencies, staffing, operational constraints, and the ability to test safely.
+The archetypes are planning aids. Each utility chooses its scope based on its own categorization, risk, staffing, and ability to test safely.
