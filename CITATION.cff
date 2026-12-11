@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this playbook or the ztval harness, please cite it as below."
+title: "Zero Trust Segmentation and Internal Network Security Monitoring for Electric Utilities: Playbook, Policy-as-Code Library, and Validation Harness"
+version: 1.0.0
+authors:
+  - family-names: "Reddy Chinthala"
+    given-names: "Madhan Mohan"
+repository-code: "https://github.com/madhanreddychinthala-netizen/Zerotrust_implementation_manual"
+license:
+  - CC-BY-4.0
+  - Apache-2.0
+keywords:
+  - zero trust
+  - network segmentation
+  - internal network security monitoring
+  - NERC CIP-015
+  - electric utilities
+  - policy as code
