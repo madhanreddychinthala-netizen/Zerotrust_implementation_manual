@@ -1,0 +1,208 @@
+# Synthetic Example Utility - inventory of zones, assets, and services.
+#
+# FICTIONAL. Every name and address in this file is invented for
+# demonstration. Addresses use private (RFC 1918) ranges; 203.0.113.0/24
+# (TEST-NET-3, RFC 5737) appears only in the observed-traffic sample.
+# Nothing here describes any real utility's network.
+
+[meta]
+name = "Synthetic Example Utility (fictional)"
+
+# ---------------------------------------------------------------- zones
+[[zone]]
+id = "CORP"
+name = "Corporate IT"
+cidrs = ["10.10.0.0/16"]
+
+[[zone]]
+id = "IT-DMZ"
+name = "IT/OT demilitarized zone"
+cidrs = ["10.15.0.0/24"]
+
+[[zone]]
+id = "EACMS"
+name = "Electronic access control and monitoring (intermediate system)"
+cidrs = ["10.18.0.0/24"]
+kind = "eacms"
+
+[[zone]]
+id = "MON"
+name = "Internal network security monitoring collectors"
+cidrs = ["10.19.0.0/24"]
+kind = "monitoring"
+
+[[zone]]
+id = "CC-ESP"
+name = "Control center Electronic Security Perimeter"
+cidrs = ["10.20.0.0/16"]
+esp = true
+impact = "high"
+
+[[zone]]
+id = "SUB-ESP"
+name = "Substation Electronic Security Perimeters"
+cidrs = ["10.30.0.0/16"]
+esp = true
+impact = "medium"
+
+[[zone]]
+id = "BACKUP"
+name = "Backup and recovery"
+cidrs = ["10.40.0.0/24"]
+
+[[zone]]
+id = "PACS"
+name = "Physical access control systems"
+cidrs = ["10.50.0.0/24"]
+kind = "pacs"
+
+# --------------------------------------------------------------- assets
+[[asset]]
+id = "corp-ws-01"
+zone = "CORP"
+ip = "10.10.1.21"
+role = "Business user workstation"
+
+[[asset]]
+id = "corp-ws-02"
+zone = "CORP"
+ip = "10.10.1.22"
+role = "Administrator workstation (reaches the jump host only)"
+
+[[asset]]
+id = "hist-dmz-01"
+zone = "IT-DMZ"
+ip = "10.15.0.20"
+role = "Historian replica for business users"
+
+[[asset]]
+id = "ras-jump-01"
+zone = "EACMS"
+ip = "10.18.0.10"
+role = "Intermediate system / jump host with MFA"
+
+[[asset]]
+id = "insm-col-01"
+zone = "MON"
+ip = "10.19.0.10"
+role = "INSM collector and log store"
+
+[[asset]]
+id = "ems-dc-01"
+zone = "CC-ESP"
+ip = "10.20.10.5"
+role = "ESP directory and time service"
+
+[[asset]]
+id = "ems-app-01"
+zone = "CC-ESP"
+ip = "10.20.10.11"
+role = "Energy management system application server"
+
+[[asset]]
+id = "scada-fe-01"
+zone = "CC-ESP"
+ip = "10.20.10.21"
+role = "SCADA front-end processor"
+
+[[asset]]
+id = "hist-cc-01"
+zone = "CC-ESP"
+ip = "10.20.10.31"
+role = "Operations historian"
+
+[[asset]]
+id = "ops-ws-01"
+zone = "CC-ESP"
+ip = "10.20.20.41"
+role = "Operator console"
+
+[[asset]]
+id = "sub1-rtu-01"
+zone = "SUB-ESP"
+ip = "10.30.1.10"
+role = "Substation 1 RTU / gateway"
+
+[[asset]]
+id = "sub1-relay-01"
+zone = "SUB-ESP"
+ip = "10.30.1.20"
+role = "Substation 1 protective relay"
+
+[[asset]]
+id = "sub2-rtu-01"
+zone = "SUB-ESP"
+ip = "10.30.2.10"
+role = "Substation 2 RTU / gateway"
+
+[[asset]]
+id = "bkp-01"
+zone = "BACKUP"
+ip = "10.40.0.10"
+role = "Backup server"
+
+[[asset]]
+id = "pacs-ctl-01"
+zone = "PACS"
+ip = "10.50.0.10"
+role = "Badge access controller"
+
+# ------------------------------------------------------------- services
+[[service]]
+id = "https"
+protocol = "tcp"
+port = 443
+
+[[service]]
+id = "ssh"
+protocol = "tcp"
+port = 22
+interactive = true
+
+[[service]]
+id = "rdp"
+protocol = "tcp"
+port = 3389
+interactive = true
+
+[[service]]
+id = "dnp3"
+protocol = "tcp"
+port = 20000
+industrial = true
+
+[[service]]
+id = "iec61850-mms"
+protocol = "tcp"
+port = 102
+industrial = true
+
+[[service]]
+id = "historian"
+protocol = "tcp"
+port = 5450
+
+[[service]]
+id = "syslog"
+protocol = "udp"
+port = 514
+
+[[service]]
+id = "ntp"
+protocol = "udp"
+port = 123
+
+[[service]]
+id = "ldaps"
+protocol = "tcp"
+port = 636
+
+[[service]]
+id = "smb"
+protocol = "tcp"
+port = 445
+
+[[service]]
+id = "backup"
+protocol = "tcp"
+port = 10000
