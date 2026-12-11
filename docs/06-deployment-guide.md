@@ -1,61 +1,48 @@
-# Chapter 6 - Interoperable Deployment Guide
+# Chapter 6 - Deployment Guide
 
-[Back to contents](../README.md#contents) | Previous: [Chapter 5](05-nist-csf-mapping.md) | Next: [Chapter 7 - Compliance and Assurance Checklists](07-compliance-checklists.md)
+[Back to contents](../README.md#contents) | Previous: [Chapter 5](05-cip-015-mapping.md) | Next: [Chapter 7 - Small-Utility Edition](07-small-utility-edition.md)
 
 ## 6.1 Integration Principles
 
-- Use standard protocols and APIs when available: syslog, CEF/LEEF, JSON, STIX/TAXII, SCIM, SAML/OIDC, OAuth, RADIUS/TACACS+, X.509, REST, webhooks, OpenTelemetry, and vendor-supported management APIs.
-- Separate policy intent from vendor syntax. The canonical policy record remains the source of truth, while platform-specific implementations are generated or documented as mappings.
-- Use unique IDs for assets, identities, policies, detections, cases, controls, and evidence so data can be correlated across tools.
-- Preserve raw-event references and configuration versions so normalized data can be traced to the original source.
-- Integrations SHALL use least-privilege service identities, encrypted transport, credential rotation, monitoring, rate limits, and error handling.
+- Keep policy intent separate from vendor syntax. The inventory, flow list, and rule set in text files are the source of truth; firewall objects and rules are translations of them, recorded with their source rule ID.
+- Use the same identifiers for assets, flows, rules, anomalies, and evidence across tools, so records can be traced end to end.
+- Read monitoring data from the sensor or flow collector already in use, through a connection-record export (CSV with timestamp, source, destination, protocol, and port).
+- Keep the files under version control, so every change to a flow or rule has an author, a date, and a reason.
+- Integrations use least-privilege accounts, encrypted transport, and change control.
 
-## 6.2 Canonical Integration Interfaces
+## 6.2 Deployment Phases
 
-| Domain | Inbound to framework | Outbound from framework |
-|---|---|---|
-| Identity | Users, groups, roles, risk, MFA, device binding | Step-up, session revoke, account disable request, group/role workflow |
-| Endpoint | Inventory, posture, detections, process/file/network telemetry | Isolate, scan, collect evidence, kill process where approved |
-| Network/security gateway | Flows, allow/deny, IPS, VPN, policy version | Dynamic object/tag, block, quarantine, policy deployment workflow |
-| SIEM/NDR | Normalized events, anomalies, correlations | Cases, enrichment, search, watchlist, detection content |
-| SOAR/ticketing | Case state, approvals, owner, change context | Playbook actions, tasks, notifications, evidence links |
-| Vulnerability management | CVE, exploitability, exposure, asset link, remediation status | Priority based on attack path and mission impact |
-| Cloud | Audit, configuration, identity, workload and flow telemetry | Security-group/tag workflow, key/token revoke, workload isolation |
-| OT monitoring | Passive asset/flow/protocol anomalies | Alert and approved gateway action; operator coordination |
-
-## 6.3 Deployment Phases
-
-| Phase | Indicative duration | Activities | Exit artifact |
+| Phase | Typical duration | Activities | Exit artifact |
 |---|---|---|---|
-| Phase 0 - Authorization | 2-4 weeks | Scope, sponsor, owners, safety/privacy review, success criteria, change and incident authority | Signed pilot charter |
-| Phase 1 - Baseline | 4-8 weeks | Inventory, flows, vulnerabilities, identity/admin paths, telemetry, current MTTD/MTTR, attack paths | Baseline report and current profile |
-| Phase 2 - Design | 3-6 weeks | Trust zones, policy matrix, enforcement design, detections, response playbooks, rollback | Approved target architecture |
-| Phase 3 - Observe | 2-6 weeks | Shadow policies, telemetry quality, model baseline, exception discovery | Tuned policy/detection set |
-| Phase 4 - Enforce | 4-12 weeks | Staged microsegmentation, identity/device conditions, high-value detections, safe automation | Change records and test results |
-| Phase 5 - Validate | 2-4 weeks | Positive/negative tests, attack simulation, failover, recovery, independent review | Validation and metrics report |
-| Phase 6 - Operate/Improve | Ongoing | Metrics, tuning, exception expiry, drift, exercises, expansion | Quarterly improvement package |
+| 0 - Authorize | 2-4 weeks | Scope, sponsor, owners, operations and compliance review, test windows | Signed charter |
+| 1 - Inventory | 4-8 weeks | Zones, assets, services; passive observation; owner interviews | Inventory file |
+| 2 - Document flows | 3-6 weeks | Required and prohibited flows with owners; review undocumented traffic | Approved flow list |
+| 3 - Write and validate rules | 2-4 weeks | Rule set in policy-as-code; harness validation until no ERROR findings | Rule set and passing validation report |
+| 4 - Deploy monitoring | 2-6 weeks | Data feed locations and rationale; sensors; export of connection records; first monitor runs | Coverage record and first monitor report |
+| 5 - Enforce in stages | 4-12 weeks | Change windows per zone, starting with the least operationally sensitive boundary | Change records and test results |
+| 6 - Validate | 2-4 weeks | Segmentation and monitoring tests; independent review | Validation report |
+| 7 - Operate | Ongoing | Evaluate anomalies; update flow list through change control; review exceptions and rule dates | Periodic review package |
 
-## 6.4 Resource-Constrained Minimum Viable Deployment
+Durations are indicative and depend on the size of the environment, staffing, and outage scheduling.
 
-1. Identify the ten most critical services and their owners, including identity, finance, public web services, backups, and at least one essential operational service where applicable.
-2. Enforce MFA for remote and privileged access; separate privileged accounts; establish a hardened management path.
-3. Create at least six zones: internet/DMZ, users, applications/data, identity/core, management/security, and backup/recovery; add OT/public safety where present.
-4. Block direct user access to databases, backup management, identity management, and peer administrative protocols.
-5. Centralize identity, endpoint, firewall, VPN, and critical server logs into a SIEM or managed detection service.
-6. Implement mandatory ransomware, credential-compromise, lateral-movement, exposed-service, and telemetry-loss detections.
-7. Test containment and restoration using synthetic data and nonproduction or approved pilot assets.
-8. Measure the 30% vulnerability-reduction and 50% detection/response improvement targets against the baseline.
+## 6.3 Using the Harness in the Change Process
 
-## 6.5 Production Readiness Gate
+1. Engineer edits the rule set (and, if needed, the flow list) in a branch.
+2. The harness runs automatically on the proposed change (this repository's [test workflow](../.github/workflows/tests.yml) shows how to run it in GitHub Actions; any build or scheduling system works).
+3. The change request attaches the validation report. Any ERROR blocks approval.
+4. After deployment, the engineer exports the deployed configuration and confirms it matches the rule set version that was validated.
+5. The monitor runs on a schedule against the latest connection export, and new anomalies are routed to an analyst for evaluation.
+
+## 6.4 Production Readiness Gate
 
 | Gate | Required condition |
 |---|---|
-| Scope | All in-scope services, owners, dependencies, and data classifications approved |
-| Policy | No unresolved critical unknown flows; temporary rules have expiration; default deny verified |
-| Identity | MFA, privileged-account separation, and service-account controls tested |
-| Telemetry | Critical sources reporting with acceptable field quality and time synchronization |
-| Detection | Mandatory scenarios pass; thresholds, explainability, and escalation validated |
-| Response | Containment actions, safety exclusions, approval paths, and rollback tested |
-| Resilience | High availability, backup isolation, restoration, and communications exercised |
-| Evidence | Configurations, tests, approvals, metrics, exceptions, and validation report complete |
-| Acceptance | Service owners and executive sponsor accept residual risk |
+| Scope | Zones, assets, owners, and applicability confirmed |
+| Flow list | Every required flow has an owner and justification; prohibited flows listed |
+| Rule set | Validation report shows no ERROR findings; WARNING findings fixed or excepted |
+| Remote access | Interactive remote access only through the intermediate system, tested |
+| Monitoring | Data feed rationale written; sensors reporting; monitor run without unexplained anomalies |
+| Evaluation | Analysts named; evaluation record in use; escalation path to incident response tested |
+| Retention and protection | Retention settings and access controls on monitoring data verified |
+| Resilience | Failover, rollback, and backup restoration exercised |
+| Acceptance | Operations, system owners, and the executive sponsor accept residual risk |
