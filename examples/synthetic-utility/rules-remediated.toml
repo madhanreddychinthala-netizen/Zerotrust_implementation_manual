@@ -1,0 +1,162 @@
+# Synthetic Example Utility - REMEDIATED rule set (FICTIONAL).
+#
+# The draft (rules-draft.toml) after the validator's findings were fixed:
+#   * R-020 narrowed from the whole substation zone to the two RTUs (R-020, R-025)
+#   * R-075 added: operator-console RDP only through the intermediate system
+#   * R-120 removed: direct corporate RDP into the ESP
+#   * R-130 removed: legacy pull replication from the DMZ into the ESP
+#   * R-140 removed: duplicate of R-060
+#   * R-150 removed: "any" rule to the collector (R-090 and R-095 cover logging)
+
+[policy]
+default_action = "deny"
+
+[[rule]]
+id = "R-010"
+source = "ops-ws-01"
+destination = "ems-app-01"
+service = "https"
+action = "allow"
+owner = "Control center operations"
+justification = "F-001"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-020"
+source = "scada-fe-01"
+destination = "sub1-rtu-01"
+service = "dnp3"
+action = "allow"
+owner = "SCADA engineering"
+justification = "F-002"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-025"
+source = "scada-fe-01"
+destination = "sub2-rtu-01"
+service = "dnp3"
+action = "allow"
+owner = "SCADA engineering"
+justification = "F-003"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-030"
+source = "sub1-rtu-01"
+destination = "sub1-relay-01"
+service = "iec61850-mms"
+action = "allow"
+owner = "Protection engineering"
+justification = "F-004"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-040"
+source = "ems-app-01"
+destination = "scada-fe-01"
+service = "https"
+action = "allow"
+owner = "SCADA engineering"
+justification = "F-005"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-050"
+source = "hist-cc-01"
+destination = "hist-dmz-01"
+service = "historian"
+action = "allow"
+owner = "Operations data"
+justification = "F-006"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-060"
+source = "corp-ws-01"
+destination = "hist-dmz-01"
+service = "https"
+action = "allow"
+owner = "Operations data"
+justification = "F-007"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-070"
+source = "ras-jump-01"
+destination = "ems-app-01"
+service = "ssh"
+action = "allow"
+owner = "Control center IT"
+justification = "F-008"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-075"
+source = "ras-jump-01"
+destination = "ops-ws-01"
+service = "rdp"
+action = "allow"
+owner = "Control center IT"
+justification = "F-009"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-080"
+source = "corp-ws-02"
+destination = "ras-jump-01"
+service = "https"
+action = "allow"
+owner = "Control center IT"
+justification = "F-010"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-090"
+source = "CC-ESP"
+destination = "insm-col-01"
+service = "syslog"
+action = "allow"
+owner = "Security operations"
+justification = "F-011"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-095"
+source = "SUB-ESP"
+destination = "insm-col-01"
+service = "syslog"
+action = "allow"
+owner = "Security operations"
+justification = "F-012"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-100"
+source = "CC-ESP"
+destination = "ems-dc-01"
+service = "ldaps"
+action = "allow"
+owner = "Control center IT"
+justification = "F-013"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-105"
+source = "CC-ESP"
+destination = "ems-dc-01"
+service = "ntp"
+action = "allow"
+owner = "Control center IT"
+justification = "F-014"
+review_date = 2027-06-30
+
+[[rule]]
+id = "R-110"
+source = "CC-ESP"
+destination = "bkp-01"
+service = "backup"
+action = "allow"
+owner = "Control center IT"
+justification = "F-015"
+review_date = 2027-06-30
