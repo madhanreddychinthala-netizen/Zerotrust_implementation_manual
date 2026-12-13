@@ -5,7 +5,7 @@ version: 1.0.0
 authors:
   - family-names: "Reddy Chinthala"
     given-names: "Madhan Mohan"
-repository-code: "https://github.com/madhanreddychinthala-netizen/Zerotrust_implementation_manual"
+repository-code: "https://github.com/madhanreddychinthala-netizen/utility-segmentation-insm"
 license:
   - CC-BY-4.0
   - Apache-2.0
