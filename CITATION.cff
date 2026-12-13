@@ -7,9 +7,7 @@ authors:
   - family-names: "Reddy Chinthala"
     given-names: "Madhan Mohan"
 repository-code: "https://github.com/madhanreddychinthala-netizen/utility-segmentation-insm"
-license:
-  - CC-BY-4.0
-  - Apache-2.0
+license: CC-BY-4.0
 keywords:
   - zero trust
   - network segmentation
