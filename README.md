@@ -27,8 +27,8 @@ It contains four parts:
 Requires Python 3.11 or later. No third-party packages are needed.
 
 ```bash
-git clone https://github.com/madhanreddychinthala-netizen/Zerotrust_implementation_manual.git
-cd Zerotrust_implementation_manual
+git clone https://github.com/madhanreddychinthala-netizen/utility-segmentation-insm.git
+cd utility-segmentation-insm
 
 # Check the flawed draft rule set (fails with 6 errors and 7 warnings)
 python -m ztval validate \
