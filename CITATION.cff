@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this playbook or the ztval harness, please cite it as below."
 title: "Zero Trust Segmentation and Internal Network Security Monitoring for Electric Utilities: Playbook, Policy-as-Code Library, and Validation Harness"
 version: 1.0.0
+date-released: 2026-12-12
 authors:
   - family-names: "Reddy Chinthala"
     given-names: "Madhan Mohan"
